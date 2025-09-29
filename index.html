@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number System Converter</title>
+    <meta name="theme-color" content="#4a6baf">
+    <meta name="description" content="Convert numbers between binary, decimal, hexadecimal, and octal systems">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔢</text></svg>">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔢</text></svg>">
+    <link rel="manifest" href="/manifest.json">
+    <style>
+        :root {
+            --primary-color: #4a6baf;
+            --secondary-color: #6c8bd8;
+            --background-color: #f5f7fa;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --border-radius: 8px;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--background-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .description {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .converter {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: var(--border-radius);
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .results {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .result-card {
+            background-color: var(--background-color);
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .result-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .result-value {
+            font-size: 1.2rem;
+            font-weight: 600;
+            word-break: break-all;
+        }
+
+        .error {
+            color: #e74c3c;
+            margin-top: 10px;
+            font-weight: 500;
+        }
+
+        .instructions {
+            background-color: var(--card-color);
+            border-radius: var(--border-radius);
+            padding: 20px;
+            box-shadow: var(--shadow);
+            margin-top: 30px;
+        }
+
+        .instructions h2 {
+            color: var(--primary-color);
+            margin-bottom: 15px;
+        }
+
+        .instructions ul {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 10px;
+        }
+
+        .install-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            display: none;
+            z-index: 100;
+        }
+
+        @media (max-width: 600px) {
+            .results {
+                grid-template-columns: 1fr;
+            }
+            
+            .install-btn {
+                bottom: 10px;
+                right: 10px;
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Number System Converter</h1>
+            <p class="description">Convert numbers between binary, decimal, hexadecimal, and octal systems</p>
+        </header>
+
+        <main>
+            <div class="converter">
+                <div class="input-group">
+                    <label for="numberInput">Enter a number:</label>
+                    <input type="text" id="numberInput" placeholder="Enter number to convert">
+                </div>
+
+                <div class="input-group">
+                    <label for="fromSystem">Convert from:</label>
+                    <select id="fromSystem">
+                        <option value="binary">Binary (Base 2)</option>
+                        <option value="decimal" selected>Decimal (Base 10)</option>
+                        <option value="hexadecimal">Hexadecimal (Base 16)</option>
+                        <option value="octal">Octal (Base 8)</option>
+                    </select>
+                </div>
+
+                <div id="errorMessage" class="error"></div>
+
+                <div class="results">
+                    <div class="result-card">
+                        <div class="result-label">Binary (Base 2)</div>
+                        <div id="binaryResult" class="result-value">-</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Decimal (Base 10)</div>
+                        <div id="decimalResult" class="result-value">-</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Hexadecimal (Base 16)</div>
+                        <div id="hexResult" class="result-value">-</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label">Octal (Base 8)</div>
+                        <div id="octalResult" class="result-value">-</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="instructions">
+                <h2>How to use:</h2>
+                <ul>
+                    <li>Enter a number in the input field</li>
+                    <li>Select the number system of your input</li>
+                    <li>The converter will automatically show the equivalent values in all systems</li>
+                    <li>For hexadecimal, you can use both uppercase and lowercase letters (A-F)</li>
+                </ul>
+            </div>
+        </main>
+    </div>
+
+    <button id="installButton" class="install-btn" title="Install App">+</button>
+
+    <script>
+        // DOM elements
+        const numberInput = document.getElementById('numberInput');
+        const fromSystem = document.getElementById('fromSystem');
+        const binaryResult = document.getElementById('binaryResult');
+        const decimalResult = document.getElementById('decimalResult');
+        const hexResult = document.getElementById('hexResult');
+        const octalResult = document.getElementById('octalResult');
+        const errorMessage = document.getElementById('errorMessage');
+        const installButton = document.getElementById('installButton');
+
+        // Conversion functions
+        function convertNumber(value, fromSystem) {
+            let decimalValue;
+            
+            try {
+                // Convert input to decimal first
+                switch(fromSystem) {
+                    case 'binary':
+                        decimalValue = parseInt(value, 2);
+                        if (isNaN(decimalValue)) throw new Error('Invalid binary number');
+                        break;
+                    case 'decimal':
+                        decimalValue = parseInt(value, 10);
+                        if (isNaN(decimalValue)) throw new Error('Invalid decimal number');
+                        break;
+                    case 'hexadecimal':
+                        decimalValue = parseInt(value, 16);
+                        if (isNaN(decimalValue)) throw new Error('Invalid hexadecimal number');
+                        break;
+                    case 'octal':
+                        decimalValue = parseInt(value, 8);
+                        if (isNaN(decimalValue)) throw new Error('Invalid octal number');
+                        break;
+                    default:
+                        decimalValue = parseInt(value, 10);
+                }
+                
+                // Convert decimal to all systems
+                return {
+                    binary: decimalValue.toString(2),
+                    decimal: decimalValue.toString(10),
+                    hexadecimal: decimalValue.toString(16).toUpperCase(),
+                    octal: decimalValue.toString(8)
+                };
+            } catch (error) {
+                throw new Error('Invalid number format for selected system');
+            }
+        }
+
+        function updateResults() {
+            const value = numberInput.value.trim();
+            
+            if (value === '') {
+                binaryResult.textContent = '-';
+                decimalResult.textContent = '-';
+                hexResult.textContent = '-';
+                octalResult.textContent = '-';
+                errorMessage.textContent = '';
+                return;
+            }
+            
+            try {
+                const results = convertNumber(value, fromSystem.value);
+                binaryResult.textContent = results.binary;
+                decimalResult.textContent = results.decimal;
+                hexResult.textContent = results.hexadecimal;
+                octalResult.textContent = results.octal;
+                errorMessage.textContent = '';
+            } catch (error) {
+                errorMessage.textContent = error.message;
+                binaryResult.textContent = '-';
+                decimalResult.textContent = '-';
+                hexResult.textContent = '-';
+                octalResult.textContent = '-';
+            }
+        }
+
+        // Event listeners
+        numberInput.addEventListener('input', updateResults);
+        fromSystem.addEventListener('change', updateResults);
+
+        // PWA Installation
+        let deferredPrompt;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Prevent the mini-infobar from appearing on mobile
+            e.preventDefault();
+            // Stash the event so it can be triggered later
+            deferredPrompt = e;
+            // Show the install button
+            installButton.style.display = 'block';
+        });
+
+        installButton.addEventListener('click', async () => {
+            if (!deferredPrompt) return;
+            
+            // Show the install prompt
+            deferredPrompt.prompt();
+            
+            // Wait for the user to respond to the prompt
+            const { outcome } = await deferredPrompt.userChoice;
+            
+            if (outcome === 'accepted') {
+                installButton.style.display = 'none';
+            }
+            
+            // Clear the saved prompt since it can't be used again
+            deferredPrompt = null;
+        });
+
+        window.addEventListener('appinstalled', () => {
+            // Hide the install button
+            installButton.style.display = 'none';
+            // Clear the deferredPrompt variable
+            deferredPrompt = null;
+        });
+
+        // Service Worker Registration
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(registration => {
+                        console.log('SW registered: ', registration);
+                    })
+                    .catch(registrationError => {
+                        console.log('SW registration failed: ', registrationError);
+                    });
+            });
+        }
+    </script>
+</body>
+</html>
